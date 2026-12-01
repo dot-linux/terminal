@@ -81,11 +81,11 @@ public:
     // Hangs up the program; finished follows.
     void close();
 
-    cutefish::base::Signal<> finished;
-    cutefish::base::Signal<> titleChanged;
-    cutefish::base::Signal<> bell;
+    dot::base::Signal<> finished;
+    dot::base::Signal<> titleChanged;
+    dot::base::Signal<> bell;
     // After each read of program output.
-    cutefish::base::Signal<> outputReceived;
+    dot::base::Signal<> outputReceived;
 
 private:
     struct Foreground
@@ -116,9 +116,9 @@ private:
 
     bool m_closing = false;
     bool m_destroying = false;
-    cutefish::base::Timer m_foregroundCheck;
-    cutefish::base::Timer m_titleLater;
-    cutefish::base::Timer m_finishLater;
+    dot::base::Timer m_foregroundCheck;
+    dot::base::Timer m_titleLater;
+    dot::base::Timer m_finishLater;
 };
 
 }

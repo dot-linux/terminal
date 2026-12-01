@@ -59,52 +59,52 @@ public:
     }
 
     // A new window of the process, shown, with the keyboard.
-    cutefish::ui::TestDriver& open(TerminalWindow::Options options)
+    dot::ui::TestDriver& open(TerminalWindow::Options options)
     {
-        cutefish::ui::TestDriver& driver = attach(m_windows.create(std::move(options))->window());
+        dot::ui::TestDriver& driver = attach(m_windows.create(std::move(options))->window());
         driver.setKeyboardFocus(true);
         return driver;
     }
 
     // The dialog the window shows, which must be there.
-    cutefish::ui::TestDriver& dialog(cutefish::ui::TestDriver& driver)
+    dot::ui::TestDriver& dialog(dot::ui::TestDriver& driver)
     {
-        cutefish::ui::Window* window = driver.dialog();
+        dot::ui::Window* window = driver.dialog();
         EXPECT_NE(window, nullptr);
         return attach(window ? *window : driver.window());
     }
 
     // Answers the window's question with Return, as its default button does.
-    void confirm(cutefish::ui::TestDriver& driver)
+    void confirm(dot::ui::TestDriver& driver)
     {
-        cutefish::ui::TestDriver& question = dialog(driver);
+        dot::ui::TestDriver& question = dialog(driver);
         ASSERT_NE(&question.window(), &driver.window());
         question.setKeyboardFocus(true);
-        question.typeKey(cutefish::ui::key::Return);
+        question.typeKey(dot::ui::key::Return);
     }
 
 private:
-    cutefish::ui::TestDriver& attach(cutefish::ui::Window& window)
+    dot::ui::TestDriver& attach(dot::ui::Window& window)
     {
         m_drivers.emplace_back(window, [](const std::string& message) { ADD_FAILURE() << message; });
         m_drivers.back().layout();
         return m_drivers.back();
     }
 
-    cutefish::base::file::TemporaryDirectory m_directory{"/tmp", "terminal-scenario"};
+    dot::base::file::TemporaryDirectory m_directory{"/tmp", "terminal-scenario"};
     TerminalSettings m_settings{m_directory.path() + "/terminal.conf"};
     Windows m_windows{m_settings};
-    std::deque<cutefish::ui::TestDriver> m_drivers;
+    std::deque<dot::ui::TestDriver> m_drivers;
 };
 
 // The window's tabs, in no particular order.
-inline std::vector<TerminalPage*> tabs(cutefish::ui::TestDriver& driver)
+inline std::vector<TerminalPage*> tabs(dot::ui::TestDriver& driver)
 {
     return driver.findAll<TerminalPage>("tab:page");
 }
 
 // The tab the window shows.
-inline TerminalPage* shownTab(cutefish::ui::TestDriver& driver)
+inline TerminalPage* shownTab(dot::ui::TestDriver& driver)
 {
     for (TerminalPage* page : tabs(driver)) {
         if (page->isVisible())
@@ -114,21 +114,21 @@ inline TerminalPage* shownTab(cutefish::ui::TestDriver& driver)
 }
 
 // A command line typed into the shown tab, and Enter.
-inline void run(cutefish::ui::TestDriver& driver, const std::string& command)
+inline void run(dot::ui::TestDriver& driver, const std::string& command)
 {
     driver.typeText(command);
-    driver.typeKey(cutefish::ui::key::Return, cutefish::ui::NoModifier, "\r");
+    driver.typeKey(dot::ui::key::Return, dot::ui::NoModifier, "\r");
 }
 
 // Shells take longer than views to answer.
 inline bool waitFor(const std::function<bool()>& condition)
 {
-    return cutefish::ui::TestDriver::waitFor(condition, std::chrono::seconds(5));
+    return dot::ui::TestDriver::waitFor(condition, std::chrono::seconds(5));
 }
 
 inline std::string contents(const std::string& path)
 {
-    return cutefish::base::file::read(path).value_or(std::string());
+    return dot::base::file::read(path).value_or(std::string());
 }
 
 // A program that prints the text and then sits there, so nothing else lands on the screen.
@@ -139,7 +139,7 @@ inline TerminalWindow::Options printer(const Scenario& scenario, const std::stri
     return options;
 }
 
-inline bool shows(cutefish::ui::TestDriver& driver, const std::string& text)
+inline bool shows(dot::ui::TestDriver& driver, const std::string& text)
 {
     TerminalPage* page = shownTab(driver);
     if (!page)
@@ -152,14 +152,14 @@ inline bool shows(cutefish::ui::TestDriver& driver, const std::string& text)
     return false;
 }
 
-inline std::string selection(cutefish::ui::TestDriver& driver)
+inline std::string selection(dot::ui::TestDriver& driver)
 {
     return shownTab(driver)->terminal()->selectedText();
 }
 
 // The viewport cell where the text starts, in (column, line); (-1, -1) when
 // it shows nowhere.
-inline std::pair<int, int> cellOf(cutefish::ui::TestDriver& driver, const std::string& text)
+inline std::pair<int, int> cellOf(dot::ui::TestDriver& driver, const std::string& text)
 {
     term::Terminal& terminal = shownTab(driver)->session().terminal();
     for (int line = 0; line < terminal.lines(); ++line) {
@@ -172,7 +172,7 @@ inline std::pair<int, int> cellOf(cutefish::ui::TestDriver& driver, const std::s
 }
 
 // The middle of a viewport cell, in the window's coordinates.
-inline cutefish::ui::PointF cellCentre(cutefish::ui::TestDriver& driver, std::pair<int, int> cell)
+inline dot::ui::PointF cellCentre(dot::ui::TestDriver& driver, std::pair<int, int> cell)
 {
     term::TerminalView* view = shownTab(driver)->terminal();
     const term::CellMetrics& metrics = view->cellMetrics();
@@ -183,28 +183,28 @@ inline cutefish::ui::PointF cellCentre(cutefish::ui::TestDriver& driver, std::pa
 }
 
 // Pressed as many times as the count, released but for the last when held.
-inline void clickAt(cutefish::ui::TestDriver& driver, cutefish::ui::PointF point, int count, bool hold = false)
+inline void clickAt(dot::ui::TestDriver& driver, dot::ui::PointF point, int count, bool hold = false)
 {
-    cutefish::ui::TestInput::movePointer(driver.window(), point);
+    dot::ui::TestInput::movePointer(driver.window(), point);
     for (int i = 0; i < count; ++i) {
-        cutefish::ui::TestInput::press(driver.window(), point);
+        dot::ui::TestInput::press(driver.window(), point);
         if (!hold || i + 1 < count)
-            cutefish::ui::TestInput::release(driver.window(), point);
+            dot::ui::TestInput::release(driver.window(), point);
     }
 }
 
 inline std::string primarySelection()
 {
     std::string text;
-    cutefish::ui::Clipboard::requestText([&](std::string received) { text = std::move(received); },
-                                         cutefish::ui::ClipboardMode::Selection);
+    dot::ui::Clipboard::requestText([&](std::string received) { text = std::move(received); },
+                                         dot::ui::ClipboardMode::Selection);
     return text;
 }
 
-inline std::string copied(cutefish::ui::TestDriver& driver)
+inline std::string copied(dot::ui::TestDriver& driver)
 {
     driver.chooseMenuItem("Edit", "Copy");
     std::string text;
-    cutefish::ui::Clipboard::requestText([&](std::string received) { text = std::move(received); });
+    dot::ui::Clipboard::requestText([&](std::string received) { text = std::move(received); });
     return text;
 }
