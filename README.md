@@ -2,8 +2,6 @@
 
 A terminal emulator for Dot.
 
-<img src="screenshots/terminal.png" alt="Terminal" width="897">
-
 The terminal's state, its parsing, scrollback, selection, search and input
 encoding come from [libghostty-vt](https://github.com/ghostty-org/ghostty)
 (MIT). The pty, the drawing on dot-toolkit and the windows are this
